@@ -1,0 +1,42 @@
+.busqueda {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
+.resultados {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+  min-height: 56px;
+}
+
+.progreso {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+}
+
+table {
+  width: 100%;
+}
+
+.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.agotado {
+  color: var(--mat-sys-error);
+}
+
+.aviso {
+  margin: 0;
+  padding: 24px 16px;
+
+  p {
+    margin: 0 0 16px;
+  }
+}

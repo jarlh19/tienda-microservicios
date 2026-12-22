@@ -110,5 +110,12 @@ services:
       config-server:
         condition: service_healthy
 
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:8090:8080"
+    depends_on:
+      - gateway
+
 volumes:
   datos:

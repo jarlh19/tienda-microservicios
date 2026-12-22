@@ -43,6 +43,12 @@ body {
   font: var(--mat-sys-body-large);
 }
 
+.panel {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+}
+
 h1 {
   margin: 0 0 24px;
   font-size: 1.75rem;

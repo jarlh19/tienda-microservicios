@@ -7,9 +7,6 @@
 .resultados {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 8px;
-  background: var(--mat-sys-surface);
   min-height: 56px;
 }
 
@@ -25,7 +22,13 @@ table {
 
 .numero {
   text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.pedir {
+  width: 1px;
+  padding-right: 8px;
 }
 
 .agotado {
@@ -38,5 +41,16 @@ table {
 
   p {
     margin: 0 0 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mat-mdc-cell,
+  .mat-mdc-header-cell {
+    padding-inline: 8px;
+  }
+
+  .pedir {
+    padding-inline: 0;
   }
 }

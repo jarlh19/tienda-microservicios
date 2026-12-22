@@ -5,7 +5,7 @@
   <input matInput type="search" autocomplete="off" spellcheck="false" [formControl]="busqueda" />
 </mat-form-field>
 
-<div class="resultados" [attr.aria-busy]="cargando()">
+<div class="panel resultados" [attr.aria-busy]="cargando()">
   @if (cargando()) {
     <mat-progress-bar class="progreso" mode="indeterminate" aria-label="Buscando productos" />
   }
@@ -30,12 +30,27 @@
       </ng-container>
 
       <ng-container matColumnDef="stock">
-        <th mat-header-cell *matHeaderCellDef class="numero">Disponibles</th>
+        <th mat-header-cell *matHeaderCellDef class="numero">Stock</th>
         <td mat-cell *matCellDef="let producto" class="numero">
           @if (producto.stock > 0) {
             {{ producto.stock }}
           } @else {
             <span class="agotado">Agotado</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="pedir">
+        <th mat-header-cell *matHeaderCellDef aria-label="Pedir"></th>
+        <td mat-cell *matCellDef="let producto" class="pedir">
+          @if (producto.stock > 0) {
+            <a
+              matButton
+              routerLink="/pedidos/nuevo"
+              [queryParams]="{ producto: producto.id }"
+              [attr.aria-label]="'Pedir ' + producto.nombre"
+              >Pedir</a
+            >
           }
         </td>
       </ng-container>

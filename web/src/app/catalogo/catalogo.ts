@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import {
   catchError,
   debounceTime,
@@ -28,6 +29,7 @@ import { ProductosService } from './productos.service';
   selector: 'app-catalogo',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -41,7 +43,7 @@ import { ProductosService } from './productos.service';
 export class Catalogo {
   private readonly servicio = inject(ProductosService);
 
-  protected readonly columnas = ['nombre', 'precio', 'stock'];
+  protected readonly columnas = ['nombre', 'precio', 'stock', 'pedir'];
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly reintentar = new Subject<void>();
 

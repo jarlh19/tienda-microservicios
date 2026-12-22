@@ -4,13 +4,14 @@
 
 [![CI](https://github.com/jarlh19/tienda-microservicios/actions/workflows/ci.yml/badge.svg)](https://github.com/jarlh19/tienda-microservicios/actions/workflows/ci.yml)
 
-Una tienda simple dividida en microservicios con **Spring Boot 3.5** y **Spring Cloud 2025.0**. Muestra
-cuatro patrones con casos que se pueden reproducir: **Config Server**, **API Gateway**, **Circuit
-Breaker** (Resilience4j) y **Saga** orquestada con compensaciones.
+Una tienda simple dividida en microservicios con **Spring Boot 3.5** y **Spring Cloud 2025.0**, con
+una web en **Angular 21** para ver el catálogo, crear pedidos y seguir su estado. Muestra cuatro
+patrones con casos que se pueden reproducir: **Config Server**, **API Gateway**, **Circuit Breaker**
+(Resilience4j) y **Saga** orquestada con compensaciones.
 
 ```
                          ┌──────────────┐
-          cliente ──────▶│   gateway    │ :8080   Spring Cloud Gateway
+ web :8090 (Angular) ───▶│   gateway    │ :8080   Spring Cloud Gateway
                          └──────┬───────┘
               ┌─────────────────┼──────────────────┐
               ▼                 ▼                  ▼
@@ -30,6 +31,7 @@ Breaker** (Resilience4j) y **Saga** orquestada con compensaciones.
 
 | Servicio | Puerto | Responsabilidad |
 |---|---|---|
+| `web` | 8090 | Interfaz en Angular. nginx la sirve y pasa `/api` al gateway |
 | `config-server` | 8888 | Entrega a cada servicio su configuración desde `config-repo/` |
 | `gateway` | 8080 | Puerta de entrada única; enruta `/api/pedidos` y las consultas (GET) de `/api/inventario` y `/api/pagos` |
 | `pedidos-service` | 8081 | Crea pedidos y orquesta la saga: reservar stock → cobrar |
@@ -40,8 +42,8 @@ Breaker** (Resilience4j) y **Saga** orquestada con compensaciones.
 ## Tecnologías
 
 Java 21 · Spring Boot 3.5 · Spring Cloud Config · Spring Cloud Gateway · Resilience4j · Spring Data
-JPA · PostgreSQL 16 · Lombok · springdoc-openapi (Swagger) · JUnit 5 · Mockito · Docker Compose ·
-GitHub Actions
+JPA · PostgreSQL 16 · Lombok · springdoc-openapi (Swagger) · JUnit 5 · Mockito · Angular 21 · Angular
+Material · RxJS · Vitest · nginx · Docker Compose · GitHub Actions
 
 ## Cómo levantarlo
 
@@ -51,8 +53,11 @@ Solo hace falta Docker:
 docker compose up --build -d
 ```
 
-La primera vez tarda unos minutos porque compila los cinco servicios. Después arranca en menos de un
-minuto; `pedidos-service` es el último en quedar listo. Para comprobar que todo está arriba:
+Cuando termine, abre **http://localhost:8090**.
+
+La primera vez tarda unos minutos porque compila los cinco servicios y la web. Después arranca en menos
+de un minuto; `pedidos-service` es el último en quedar listo. Mientras tanto, la web avisa que la tienda
+no está respondiendo y deja reintentar. Para comprobar que todo está arriba:
 
 ```bash
 curl http://localhost:8081/actuator/health
@@ -67,10 +72,32 @@ Para apagarlo: `docker compose down` (agrega `-v` para borrar también los datos
 **Swagger** de cada servicio: http://localhost:8081/swagger-ui.html (pedidos),
 http://localhost:8082/swagger-ui.html (inventario) y http://localhost:8083/swagger-ui.html (pagos).
 
+## La web
+
+- **Catálogo:** busca mientras se escribe, sin distinguir tildes ni mayúsculas. Espera a que se deje de
+  escribir y cancela la búsqueda anterior si llega una nueva.
+- **Nuevo pedido:** formulario reactivo con varias líneas y validaciones, entre ellas una propia que
+  compara la cantidad con el stock. Al enviarlo muestra el estado final y, si se canceló, por qué.
+- **Pedidos:** lista y detalle. Un pedido que se está compensando se puede volver a consultar.
+
+Un interceptor convierte los errores (ProblemDetail, RFC 7807) en mensajes para el usuario. Si la saga
+se interrumpe, la web consulta el pedido que ya quedó registrado en vez de repetir el envío.
+
+Para trabajar en la web con recarga automática, con los servicios ya levantados y Node 24:
+
+```bash
+cd web
+npm ci
+npm start
+```
+
+Queda en http://localhost:4200 y pasa `/api` al gateway (`proxy.conf.json`).
+
 ## Cómo ver cada patrón funcionando
 
-Todos los comandos van por el gateway (puerto 8080). En Windows, córrelos en Git Bash. El catálogo
-inicial tiene mouse (S/ 45.90), teclado (S/ 189.00), monitor (S/ 649.00) y laptop (S/ 2899.00).
+Los pedidos de abajo también se pueden crear desde la web. Los comandos van por el gateway (puerto
+8080). En Windows, córrelos en Git Bash. El catálogo inicial tiene mouse (S/ 45.90), teclado
+(S/ 189.00), monitor (S/ 649.00) y laptop (S/ 2899.00).
 
 ### Saga: pedido confirmado
 
@@ -168,7 +195,7 @@ liberar, cobrar y reembolsar los llama pedidos-service por dentro, así que un
 mvn verify
 ```
 
-Requiere Java 21 y Maven. Son 43 pruebas que no necesitan Docker (usan H2 en memoria y servidores
+Requiere Java 21 y Maven. Son 48 pruebas que no necesitan Docker (usan H2 en memoria y servidores
 HTTP falsos):
 
 - **Saga** (`SagaPedidoTest`, `PedidoTest`): todos los caminos. Confirmado, sin stock, pago
@@ -181,10 +208,23 @@ HTTP falsos):
   confunde con falta de stock; una respuesta lenta cuenta como falla por timeout.
 - **Idempotencia** (`ReservaServiceTest`, `PagoApiTest`): reservar, liberar, cobrar y reembolsar dos
   veces no duplica nada, y una operación que llega después de su compensación se rechaza.
+- **Consultas** (`PedidoServiceTest`): cuenta las consultas con las estadísticas de Hibernate. Listar
+  pedidos trae las líneas en una sola consulta, sin el problema N+1.
 - **Gateway** (`EnrutamientoTest`): las rutas reales de `config-repo/gateway.yml`, incluido que las
   operaciones de la saga no se publican. **Config Server** (`ConfigServerApplicationTest`).
 
-GitHub Actions corre las pruebas y construye las imágenes en cada push (`.github/workflows/ci.yml`).
+Las de la web son 50 y tampoco necesitan los servicios:
+
+```bash
+cd web
+npm ci
+npm test -- --watch=false
+```
+
+Cubren los servicios HTTP, el interceptor de errores, la búsqueda (espera, repetidos y cancelación), las
+validaciones del formulario, la lista, el detalle y las rutas.
+
+GitHub Actions corre todas las pruebas y construye las imágenes en cada push (`.github/workflows/ci.yml`).
 
 ## Estructura
 
@@ -198,5 +238,9 @@ pedidos-service/        pedidos y orquestador de la saga
   client/               InventarioClient y PagosClient, con @CircuitBreaker
   service/SagaPedido    los pasos de la saga y sus compensaciones
   service/ReintentosSaga  reintenta compensaciones y retoma sagas interrumpidas
-docker-compose.yml      PostgreSQL + los cinco servicios
+web/                    interfaz en Angular
+  src/app/core/         interceptor de errores y formato de montos
+  src/app/catalogo/     catálogo con búsqueda
+  src/app/pedidos/      formulario, lista y detalle de pedidos
+docker-compose.yml      PostgreSQL + los cinco servicios + la web
 ```

@@ -1,0 +1,138 @@
+<h1>Nuevo pedido</h1>
+
+<div aria-live="polite">
+  @if (resultado(); as pedido) {
+    <section class="panel contenido">
+      <header class="encabezado">
+        <h2>Pedido {{ pedido.id }}</h2>
+        <app-etiqueta-estado [estado]="pedido.estado" />
+      </header>
+
+      @switch (pedido.estado) {
+        @case ('CONFIRMADO') {
+          <p>
+            Gracias, {{ pedido.cliente }}. Cobramos
+            <strong>{{ pedido.total ?? 0 | soles }}</strong>.
+          </p>
+        }
+        @case ('CANCELADO') {
+          <p>{{ pedido.motivo ?? '' | motivo }}</p>
+        }
+        @case ('COMPENSANDO') {
+          <p>{{ pedido.motivo ?? '' | motivo }}</p>
+          <p>Estamos deshaciendo el pedido. Puede tardar un momento.</p>
+        }
+        @default {
+          <p>El pedido quedó registrado y todavía se está procesando. No lo envíes de nuevo.</p>
+        }
+      }
+
+      <div class="acciones">
+        <button matButton="filled" type="button" (click)="empezar()">Crear otro pedido</button>
+        <a matButton routerLink="/catalogo">Volver al catálogo</a>
+      </div>
+    </section>
+  }
+</div>
+
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando productos" />
+} @else if (errorCarga()) {
+  <div class="panel contenido" role="alert">
+    <p>{{ errorCarga() }}</p>
+    <button matButton="outlined" type="button" (click)="empezar()">Reintentar</button>
+  </div>
+} @else if (!resultado()) {
+  <form class="panel contenido" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <mat-form-field class="cliente" appearance="outline">
+      <mat-label>Nombre del cliente</mat-label>
+      <input matInput formControlName="cliente" autocomplete="name" maxlength="100" />
+      <mat-error>Escribe el nombre del cliente.</mat-error>
+    </mat-form-field>
+
+    <h2>Productos</h2>
+    <div formArrayName="lineas">
+      @for (linea of lineas.controls; track linea; let i = $index) {
+        <div class="linea" [formGroupName]="i">
+          <mat-form-field class="producto" appearance="outline">
+            <mat-label>Producto</mat-label>
+            <mat-select
+              formControlName="productoId"
+              (selectionChange)="linea.controls.cantidad.updateValueAndValidity()"
+            >
+              @for (producto of productos(); track producto.id) {
+                <mat-option
+                  [value]="producto.id"
+                  [disabled]="producto.stock === 0 || elegidoEnOtraLinea(producto.id, linea)"
+                >
+                  {{ producto.nombre }}, {{ producto.precio | soles }}
+                  @if (producto.stock === 0) {
+                    (agotado)
+                  }
+                </mat-option>
+              }
+            </mat-select>
+            <mat-error>Elige un producto.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="cantidad" appearance="outline">
+            <mat-label>Cantidad</mat-label>
+            <input
+              matInput
+              type="number"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              formControlName="cantidad"
+            />
+            <mat-error>
+              @if (linea.controls.cantidad.getError('stock'); as stock) {
+                Solo hay {{ stock.disponible }}.
+              } @else {
+                Escribe un entero desde 1.
+              }
+            </mat-error>
+          </mat-form-field>
+
+          @if (lineas.length > 1) {
+            <button
+              matButton
+              type="button"
+              class="quitar"
+              [attr.aria-label]="'Quitar el producto ' + (i + 1)"
+              (click)="lineas.removeAt(i)"
+            >
+              Quitar
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (quedanProductos()) {
+      <button matButton="outlined" type="button" (click)="agregarLinea()">
+        Agregar otro producto
+      </button>
+    }
+
+    <footer class="pie">
+      <p class="total">
+        Total estimado
+        <strong>
+          @if (total(); as monto) {
+            {{ monto | soles }}
+          } @else {
+            S/ --
+          }
+        </strong>
+      </p>
+      <button matButton="filled" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Enviando…' : 'Enviar pedido' }}
+      </button>
+    </footer>
+
+    @if (errorEnvio()) {
+      <p class="error" role="alert">{{ errorEnvio() }}</p>
+    }
+  </form>
+}

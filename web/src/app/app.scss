@@ -1,0 +1,58 @@
+.contenido {
+  box-sizing: border-box;
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+header {
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 60px;
+}
+
+.marca {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+
+  a {
+    padding: 8px 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  a:hover,
+  .activo {
+    border-bottom-color: currentColor;
+  }
+}
+
+main {
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+@media (max-width: 600px) {
+  .contenido {
+    padding-inline: 16px;
+  }
+
+  main {
+    padding-top: 24px;
+  }
+}

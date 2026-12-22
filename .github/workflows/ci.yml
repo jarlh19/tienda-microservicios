@@ -19,9 +19,30 @@ jobs:
       - name: Compilar y correr las pruebas de los cinco servicios
         run: mvn -B verify
 
+  web:
+    name: Compilar y probar la web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Revisar el formato
+        run: npm run format:check
+      - name: Correr las pruebas
+        run: npm test -- --watch=false
+      - name: Compilar
+        run: npm run build
+
   imagenes:
     name: Construir imágenes Docker
-    needs: pruebas
+    needs: [pruebas, web]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

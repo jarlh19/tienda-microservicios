@@ -29,6 +29,28 @@ class InventarioControllerTest {
     }
 
     @Test
+    void buscaPorNombreSinDistinguirMayusculasNiTildes() throws Exception {
+        mvc.perform(get("/api/inventario/productos").param("nombre", " MECANICO "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nombre").value("Teclado mecánico"));
+    }
+
+    @Test
+    void unaBusquedaEnBlancoDevuelveTodoElCatalogo() throws Exception {
+        mvc.perform(get("/api/inventario/productos").param("nombre", "  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4));
+    }
+
+    @Test
+    void unComodinDeSqlSeBuscaComoTextoNormal() throws Exception {
+        mvc.perform(get("/api/inventario/productos").param("nombre", "%"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void reservaYDevuelveElTotal() throws Exception {
         mvc.perform(post("/api/inventario/reservas")
                         .contentType(MediaType.APPLICATION_JSON)

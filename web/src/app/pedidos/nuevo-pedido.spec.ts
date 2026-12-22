@@ -12,7 +12,7 @@ import { provideRouter } from '@angular/router';
 import { Producto } from '../catalogo/producto';
 import { erroresInterceptor } from '../core/errores.interceptor';
 import { NuevoPedido } from './nuevo-pedido';
-import { Pedido } from './pedido';
+import { pedidoEjemplo } from './pedido.ejemplo';
 
 const PRODUCTOS: Producto[] = [
   { id: 1, nombre: 'Mouse', precio: 45.9, stock: 50 },
@@ -162,7 +162,7 @@ describe('NuevoPedido', () => {
 
   it('muestra el pedido confirmado con lo cobrado', async () => {
     const peticion = await enviarPedidoValido();
-    peticion.flush(pedido({ estado: 'CONFIRMADO', total: 189 }));
+    peticion.flush(pedidoEjemplo());
 
     expect(await textoVisible()).toMatch(/Pedido 7\s*Confirmado/);
     expect(await textoVisible()).toContain('Cobramos S/ 189.00');
@@ -170,7 +170,9 @@ describe('NuevoPedido', () => {
 
   it('muestra por qué se canceló', async () => {
     const peticion = await enviarPedidoValido();
-    peticion.flush(pedido({ estado: 'CANCELADO', motivo: 'PAGO_RECHAZADO: Fondos insuficientes' }));
+    peticion.flush(
+      pedidoEjemplo({ estado: 'CANCELADO', motivo: 'PAGO_RECHAZADO: Fondos insuficientes' }),
+    );
 
     expect(await textoVisible()).toMatch(/Pedido 7\s*Cancelado/);
     expect(await textoVisible()).toContain('Fondos insuficientes');
@@ -185,7 +187,7 @@ describe('NuevoPedido', () => {
 
   it('para otro pedido vuelve a pedir el stock y limpia el formulario', async () => {
     const peticion = await enviarPedidoValido();
-    peticion.flush(pedido({ estado: 'CONFIRMADO', total: 189 }));
+    peticion.flush(pedidoEjemplo());
     await pulsar('Crear otro pedido');
     servidor.expectOne('/api/inventario/productos').flush(PRODUCTOS);
 
@@ -209,17 +211,3 @@ describe('NuevoPedido', () => {
     expect(await cargador.hasHarness(MatSelectHarness)).toBe(true);
   });
 });
-
-function pedido(cambios: Partial<Pedido>): Pedido {
-  return {
-    id: 7,
-    cliente: 'Ana',
-    estado: 'PENDIENTE',
-    total: null,
-    motivo: null,
-    lineas: [{ productoId: 2, cantidad: 1 }],
-    creadoEn: '2026-01-01T00:00:00Z',
-    actualizadoEn: '2026-01-01T00:00:00Z',
-    ...cambios,
-  };
-}

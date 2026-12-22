@@ -37,6 +37,15 @@ describe('PedidosService', () => {
     expect(creado).toMatchObject({ id: 1, estado: 'CONFIRMADO' });
   });
 
+  it('lista los pedidos en el orden que manda el servidor', () => {
+    let ids: number[] = [];
+    servicio.listar().subscribe((pedidos) => (ids = pedidos.map((pedido) => pedido.id)));
+
+    servidor.expectOne({ method: 'GET', url: '/api/pedidos' }).flush([{ id: 2 }, { id: 1 }]);
+
+    expect(ids).toEqual([2, 1]);
+  });
+
   it('si la saga se interrumpe consulta el pedido ya registrado, sin repetir el POST', () => {
     let creado: Pedido | undefined;
     servicio.crear(SOLICITUD).subscribe((pedido) => (creado = pedido));

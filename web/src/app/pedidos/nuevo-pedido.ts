@@ -14,7 +14,7 @@ import { ProductosService } from '../catalogo/productos.service';
 import { ErrorApi } from '../core/error-api';
 import { SolesPipe } from '../core/soles.pipe';
 import { EtiquetaEstado } from './etiqueta-estado';
-import { MotivoPipe } from './motivo.pipe';
+import { MensajeEstado } from './mensaje-estado';
 import { LineaPedido, Pedido } from './pedido';
 import { PedidosService } from './pedidos.service';
 import { stockSuficiente } from './stock.validator';
@@ -33,7 +33,7 @@ type LineaForm = FormGroup<{
     MatInputModule,
     MatProgressBarModule,
     MatSelectModule,
-    MotivoPipe,
+    MensajeEstado,
     ReactiveFormsModule,
     RouterLink,
     SolesPipe,

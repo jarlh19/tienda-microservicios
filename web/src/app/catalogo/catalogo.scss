@@ -4,53 +4,6 @@
   margin-bottom: 24px;
 }
 
-.resultados {
-  position: relative;
-  overflow: hidden;
-  min-height: 56px;
-}
-
-.progreso {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-}
-
-table {
-  width: 100%;
-}
-
-.numero {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.pedir {
-  width: 1px;
-  padding-right: 8px;
-}
-
 .agotado {
   color: var(--mat-sys-error);
-}
-
-.aviso {
-  margin: 0;
-  padding: 24px 16px;
-
-  p {
-    margin: 0 0 16px;
-  }
-}
-
-@media (max-width: 600px) {
-  .mat-mdc-cell,
-  .mat-mdc-header-cell {
-    padding-inline: 8px;
-  }
-
-  .pedir {
-    padding-inline: 0;
-  }
 }

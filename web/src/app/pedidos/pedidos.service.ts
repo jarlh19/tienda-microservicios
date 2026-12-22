@@ -25,6 +25,11 @@ export class PedidosService {
       );
   }
 
+  /** Los más recientes primero. */
+  listar(): Observable<Pedido[]> {
+    return this.http.get<Pedido[]>('/api/pedidos');
+  }
+
   buscar(id: number): Observable<Pedido> {
     return this.http.get<Pedido>(`/api/pedidos/${id}`);
   }

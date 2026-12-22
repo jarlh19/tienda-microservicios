@@ -49,6 +49,54 @@ body {
   background: var(--mat-sys-surface);
 }
 
+// Tablas de resultados: el catálogo y la lista de pedidos.
+.resultados {
+  position: relative;
+  overflow: hidden;
+  min-height: 56px;
+
+  table {
+    width: 100%;
+  }
+
+  .progreso {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+  }
+
+  .numero {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .accion {
+    width: 1px;
+    padding-right: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .mat-mdc-cell,
+    .mat-mdc-header-cell {
+      padding-inline: 8px;
+    }
+
+    .accion {
+      padding-inline: 0;
+    }
+  }
+}
+
+.aviso {
+  margin: 0;
+  padding: 24px 16px;
+
+  p {
+    margin: 0 0 16px;
+  }
+}
+
 h1 {
   margin: 0 0 24px;
   font-size: 1.75rem;

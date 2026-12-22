@@ -8,28 +8,16 @@
         <app-etiqueta-estado [estado]="pedido.estado" />
       </header>
 
-      @switch (pedido.estado) {
-        @case ('CONFIRMADO') {
-          <p>
-            Gracias, {{ pedido.cliente }}. Cobramos
-            <strong>{{ pedido.total ?? 0 | soles }}</strong>.
-          </p>
-        }
-        @case ('CANCELADO') {
-          <p>{{ pedido.motivo ?? '' | motivo }}</p>
-        }
-        @case ('COMPENSANDO') {
-          <p>{{ pedido.motivo ?? '' | motivo }}</p>
-          <p>Estamos deshaciendo el pedido. Puede tardar un momento.</p>
-        }
-        @default {
-          <p>El pedido quedó registrado y todavía se está procesando. No lo envíes de nuevo.</p>
-        }
+      @if (pedido.estado === 'CONFIRMADO') {
+        <p>
+          Gracias, {{ pedido.cliente }}. Cobramos <strong>{{ pedido.total ?? 0 | soles }}</strong>.
+        </p>
       }
+      <app-mensaje-estado [pedido]="pedido" />
 
       <div class="acciones">
         <button matButton="filled" type="button" (click)="empezar()">Crear otro pedido</button>
-        <a matButton routerLink="/catalogo">Volver al catálogo</a>
+        <a matButton [routerLink]="['/pedidos', pedido.id]">Ver pedido</a>
       </div>
     </section>
   }
@@ -132,7 +120,7 @@
     </footer>
 
     @if (errorEnvio()) {
-      <p class="error" role="alert">{{ errorEnvio() }}</p>
+      <p class="error" role="alert">{{ errorEnvio() }} <a routerLink="/pedidos">Ver pedidos</a></p>
     }
   </form>
 }

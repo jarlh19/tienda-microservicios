@@ -1,0 +1,69 @@
+<div class="titulo">
+  <h1>Pedidos</h1>
+  <a matButton="filled" routerLink="/pedidos/nuevo">Nuevo pedido</a>
+</div>
+
+<div class="panel resultados" [attr.aria-busy]="cargando()">
+  @if (cargando()) {
+    <mat-progress-bar class="progreso" mode="indeterminate" aria-label="Cargando pedidos" />
+  }
+
+  @if (error()) {
+    <div class="aviso" role="alert">
+      <p>{{ error() }}</p>
+      <button matButton="outlined" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (pedidos().length > 0) {
+    <table mat-table [dataSource]="pedidos()">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>N.º</th>
+        <td mat-cell *matCellDef="let pedido">{{ pedido.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef>Cliente</th>
+        <td mat-cell *matCellDef="let pedido" class="cliente">{{ pedido.cliente }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let pedido">
+          <app-etiqueta-estado [estado]="pedido.estado" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef class="numero total">Total</th>
+        <td mat-cell *matCellDef="let pedido" class="numero total">
+          @if (pedido.total !== null) {
+            {{ pedido.total | soles }}
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef class="fecha">Fecha</th>
+        <td mat-cell *matCellDef="let pedido" class="fecha">
+          {{ pedido.creadoEn | date: 'd MMM y, h:mm a' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="ver">
+        <th mat-header-cell *matHeaderCellDef aria-label="Ver"></th>
+        <td mat-cell *matCellDef="let pedido" class="accion">
+          <a
+            matButton
+            [routerLink]="['/pedidos', pedido.id]"
+            [attr.aria-label]="'Ver pedido ' + pedido.id"
+            >Ver</a
+          >
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    </table>
+  } @else if (!cargando()) {
+    <p class="aviso" role="status">Todavía no hay pedidos.</p>
+  }
+</div>

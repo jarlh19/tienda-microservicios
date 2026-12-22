@@ -1,0 +1,61 @@
+<a class="volver" routerLink="/pedidos">Volver a pedidos</a>
+
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el pedido" />
+}
+
+@if (error()) {
+  <h1>Pedido</h1>
+  <div class="panel aviso" role="alert">
+    <p>{{ error() }}</p>
+    @if (!noExiste()) {
+      <button matButton="outlined" type="button" (click)="actualizar.next()">Reintentar</button>
+    }
+  </div>
+} @else if (pedido(); as pedido) {
+  <div class="titulo">
+    <h1>Pedido {{ pedido.id }}</h1>
+    <app-etiqueta-estado [estado]="pedido.estado" />
+  </div>
+
+  <section class="panel detalle">
+    <app-mensaje-estado [pedido]="pedido" />
+    @if (enProceso()) {
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="cargando()"
+        (click)="actualizar.next()"
+      >
+        Actualizar estado
+      </button>
+    }
+
+    <dl>
+      <div>
+        <dt>Cliente</dt>
+        <dd>{{ pedido.cliente }}</dd>
+      </div>
+      <div>
+        <dt>Fecha</dt>
+        <dd>{{ pedido.creadoEn | date: 'd MMM y, h:mm a' }}</dd>
+      </div>
+      @if (pedido.total !== null) {
+        <div>
+          <dt>Total</dt>
+          <dd>{{ pedido.total | soles }}</dd>
+        </div>
+      }
+    </dl>
+
+    <h2>Productos</h2>
+    <ul>
+      @for (linea of lineas(); track linea.productoId) {
+        <li>
+          <span>{{ linea.nombre }}</span>
+          <span class="cantidad">{{ linea.cantidad }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

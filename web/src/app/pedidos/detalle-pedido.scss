@@ -1,0 +1,83 @@
+.volver {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--mat-sys-primary);
+}
+
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.panel {
+  max-width: 640px;
+}
+
+.detalle {
+  padding: 24px;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 0 0 32px;
+}
+
+button + dl {
+  margin-top: 24px;
+}
+
+dt {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+
+  & + li {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.cantidad {
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    content: '× ';
+  }
+}
+
+@media (max-width: 600px) {
+  .detalle {
+    padding: 16px;
+  }
+}

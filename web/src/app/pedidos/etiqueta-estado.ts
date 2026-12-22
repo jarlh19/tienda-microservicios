@@ -27,6 +27,12 @@ const NOMBRES: Record<EstadoPedido, string> = {
       white-space: nowrap;
     }
 
+    @media (max-width: 480px) {
+      :host {
+        white-space: normal;
+      }
+    }
+
     :host(.CONFIRMADO) {
       background: #e0f0e5;
       color: #17603a;

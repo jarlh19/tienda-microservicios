@@ -1,0 +1,34 @@
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.cliente {
+  min-width: 72px;
+  overflow-wrap: anywhere;
+}
+
+.fecha {
+  white-space: nowrap;
+}
+
+// En celular quedan el número, el cliente y el estado; lo demás está en el detalle.
+@media (max-width: 720px) {
+  .fecha {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .total {
+    display: none;
+  }
+}

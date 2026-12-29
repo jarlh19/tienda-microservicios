@@ -9,6 +9,6 @@ COPY . .
 RUN npm run build
 
 # Esta variante de nginx corre sin usuario root, y por eso escucha en el 8080.
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/dist/tienda-web/browser /usr/share/nginx/html
